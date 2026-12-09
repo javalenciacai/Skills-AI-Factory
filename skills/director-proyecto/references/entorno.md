@@ -86,7 +86,7 @@ Use por defecto el mismo harness en el que corre el director. Use otro solo si e
 La skill no nombra modelos concretos: trabaja con tres niveles de capacidad (pequeño, mediano, grande; ver sección 3 de SKILL.md) y usted los traduce una vez por sesión a los modelos reales del harness. Para construir el mapeo:
 
 1. Liste los modelos que el harness ofrece (`<harness> --help`, buscando `--model` o equivalente; si el harness tiene un comando o menú para listar modelos, úselo). Si el proyecto o la organización ya tiene un ruteo de modelos escrito (por ejemplo, un archivo de configuración con niveles por rol), respételo en lugar de deducirlo.
-2. Asigne a **pequeño** el modelo más barato y rápido de la familia, a **mediano** el modelo de trabajo habitual y a **grande** el más capaz. Si la familia tiene menos de tres tamaños, repita un modelo en dos niveles y diferéncielos por esfuerzo de razonamiento.
+2. Asigne a **pequeño** el modelo más barato y rápido de la familia, a **mediano** el modelo de trabajo habitual y a **grande** el más capaz. Si el harness ofrece modelos gratuitos, anote uno como nivel **gratuito** (ver sección 3 de SKILL.md); si no, ese nivel se resuelve con el pequeño. Si la familia tiene menos de tres tamaños, repita un modelo en dos niveles y diferéncielos por esfuerzo de razonamiento.
 3. Si el harness expone el esfuerzo de razonamiento como opción aparte (`--effort`, `--thinking`, `--reasoning` o similar), anote cómo se fija: bajo para lo mecánico, medio para construir, alto para diseñar, revisar o depurar.
 4. Verifique el mapeo lanzando un panel de prueba con cada nivel y confirmando que el modelo arranca; escriba el resultado en `STATUS.md`, sección "Entorno" (nivel → modelo → opción de esfuerzo).
 

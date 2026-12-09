@@ -140,7 +140,7 @@ Luego cargue el contexto del proyecto sin explorarlo usted mismo. Si existe `.di
 - **Tarea de un solo rol**: solo las secciones "Entorno" y "Recursos abiertos", más una línea con el objetivo.
 - **Trabajo con varios roles o de más de una sesión**: la plantilla completa de `references/plantillas.md`.
 
-Los briefs, los reportes y el estado del director viven en la carpeta `.director/`. Al crearla, agregue `.director/` al `.gitignore` del proyecto si aún no está, para que los archivos de coordinación no terminen en el repositorio. Si el usuario prefiere versionar `STATUS.md`, colóquelo en la raíz y mantenga ignorados solo los reportes.
+Los briefs, los reportes y el estado del director viven en la carpeta `.director/`, que el director crea y mantiene. Si el `.gitignore` del proyecto aún no ignora `.director/`, no lo edite usted: es un archivo del proyecto. Delegue ese cambio a un panel efímero con el modelo gratuito (sección 3; el pequeño si el harness no ofrece uno), en modo no interactivo, con un brief de una línea y su ACK como cualquier otra delegación. Si el usuario prefiere versionar `STATUS.md`, colóquelo en la raíz y mantenga ignorados solo los reportes.
 
 ## 2. Planear antes de delegar
 
@@ -168,6 +168,8 @@ No use siempre el modelo más grande. El costo y la latencia importan, y un mode
 | Pequeño | El más barato y rápido de la familia; poco razonamiento, buen seguimiento de instrucciones | Tareas mecánicas, acotadas, con resultado verificable | buscar en el código, leer y resumir archivos, ejecutar una suite de pruebas existente, formatear, lint, actualizar documentación simple, reportes de estado |
 | Mediano | El modelo de trabajo de la familia; equilibrio entre capacidad, costo y velocidad | Trabajo de construcción estándar | implementar una funcionalidad, escribir pruebas automatizadas, consultas SQL, scripts de CI, corregir defectos con causa conocida, redactar entregables |
 | Grande | El más capaz de la familia; razonamiento profundo, aunque sea más lento y caro | Razonamiento difícil o decisiones de alto impacto | arquitectura y diseño, revisión de seguridad, depuración de causa desconocida, migraciones de datos riesgosas, refactorizaciones transversales, resolver conflictos entre roles |
+
+Si el harness ofrece modelos **gratuitos**, regístrelos además como nivel **gratuito**: sirve para tareas triviales de preparación del entorno que no tocan lógica ni datos (por ejemplo, agregar `.director/` al `.gitignore`). Si no hay modelos gratuitos, esas tareas van en nivel pequeño.
 
 Si el harness permite fijar el **esfuerzo de razonamiento** por separado del modelo (por ejemplo, un nivel de "thinking" o "effort"), trátelo como un segundo dial: bajo para lo mecánico, medio para construir, alto para diseñar, revisar o depurar. Un modelo mediano con esfuerzo alto suele rendir más que uno grande con esfuerzo bajo, y cuesta menos.
 
@@ -333,7 +335,7 @@ El conjunto de director, roles, briefs, compuertas y niveles de modelo es una f�
 - la misma causa raíz aparece en 2 HUs distintas;
 - hubo un incidente bloqueante o una escalación crítica.
 
-En el ciclo, un panel en nivel mediano agrupa las fricciones por causa raíz y propone **de 1 a 3 cambios** concretos (un brief, un nivel de modelo, un paso opcional, un check, una regla de la skill). Cada propuesta es una hipótesis: cambia una sola variable y define cómo se comprobará en las 3 HUs siguientes. Presente las propuestas al usuario y aplique solo las que apruebe; un cambio a la skill o a sus reglas obligatorias se trata como `ALTO`. No vuelva a diagnosticar una causa raíz mientras la acción anterior sobre ella no esté medida, cerrada o descartada.
+Al detectar el disparador, el director solo informa cuál se cumplió y qué HUs y archivos de `kaizen/` lo sustentan: no nombra la causa raíz ni sugiere cambios, para no sesgar el diagnóstico. En el ciclo, un panel en nivel mediano agrupa las fricciones por causa raíz y propone **de 1 a 3 cambios** concretos (un brief, un nivel de modelo, un paso opcional, un check, una regla de la skill). Cada propuesta es una hipótesis: cambia una sola variable y define cómo se comprobará en las 3 HUs siguientes. Presente las propuestas al usuario y aplique solo las que apruebe; un cambio a la skill o a sus reglas obligatorias se trata como `ALTO`. No vuelva a diagnosticar una causa raíz mientras la acción anterior sobre ella no esté medida, cerrada o descartada.
 
 ## Recordatorio
 

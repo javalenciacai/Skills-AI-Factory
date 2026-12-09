@@ -68,7 +68,7 @@ Existe siempre, en `.director/STATUS.md` (ignorado por git; si el usuario quiere
 ## Entorno
 - Multiplexor: <X> — panel del director: <id>
 - Comandos: crear `<...>`, enviar `<...>`, leer `<...>`, cerrar `<...>`
-- Harness: <...> — niveles: pequeño=<...>, mediano=<...>, grande=<...>
+- Harness: <...> — niveles: gratuito=<... | no hay>, pequeño=<...>, mediano=<...>, grande=<...>
 - Familias de modelo disponibles para validación ciega: <...>
 - Fusión autónoma (`BAJO` y `MEDIO`): activa | desactivada por el usuario
 
