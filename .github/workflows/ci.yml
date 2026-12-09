@@ -19,3 +19,5 @@ jobs:
         run: bash tests/estado.test.sh
       - name: Run skill shape tests
         run: bash tests/skill.test.sh
+      - name: Run packaging tests (pwsh, preinstalled on ubuntu-latest)
+        run: bash tests/empaquetar.test.sh

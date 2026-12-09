@@ -41,6 +41,7 @@ La suite automatizada vive en `tests/` y corre en CI (`.github/workflows/ci.yml`
 ```bash
 bash tests/estado.test.sh   # casos de scripts/estado.sh, incluido el estado desconocido
 bash tests/skill.test.sh    # frontmatter, tamaño de SKILL.md y ausencia de nombres de modelo por proveedor
+bash tests/empaquetar.test.sh  # el .skill usa '/' en sus entradas, incluye SKILL.md y excluye evals/ (requiere pwsh)
 ```
 
 ## Estado actual
