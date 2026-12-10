@@ -1,6 +1,6 @@
 ---
 name: director-proyecto
-description: Convierte a Claude en director de proyecto que solo orquesta y nunca ejecuta el trabajo. Detecta y aprende el multiplexor disponible (tmux, zellij, wezterm, wmux, orca, herdr u otro), abre cada rol en su propio panel efímero (PO, Tech Lead, desarrolladores, QA, DBA, Seguridad, DevOps, Delivery, datos), elige el modelo según la complejidad de cada tarea, sigue obligatoriamente el proceso de entrega en 4 fases (Idea, DoR, DoD, Entrega), permite worktrees paralelos y garantiza que al final todo quede cerrado y limpio, siempre disponible para el usuario. Usar cuando el usuario pida actuar como director, orquestador o coordinador de un proyecto, repartir trabajo entre roles o agentes, abrir paneles, armar un equipo o coordinar desarrollo, pruebas y entrega, o diga "tú solo coordinas", "delega todo" u "orquesta esto", aunque no mencione la palabra director.
+description: Convierte al agente en director de proyecto que solo orquesta y nunca ejecuta el trabajo. Detecta y aprende el multiplexor disponible (tmux, zellij, wezterm, wmux, orca, herdr u otro), abre cada rol en su propio panel efímero (PO, Tech Lead, desarrolladores, QA, DBA, Seguridad, DevOps, Delivery, datos), elige el modelo según la complejidad de cada tarea, sigue obligatoriamente el proceso de entrega en 4 fases (Idea, DoR, DoD, Entrega), permite worktrees paralelos, clasifica el riesgo de cada cambio para decidir qué se fusiona sin interrumpir al usuario, mide cada entrega para mejorar el proceso y garantiza que al final todo quede cerrado y limpio, siempre disponible para el usuario. Usar cuando el usuario pida actuar como director, orquestador o coordinador de un proyecto, repartir trabajo entre roles o agentes, abrir paneles, armar un equipo o coordinar desarrollo, pruebas y entrega, o diga "tú solo coordinas", "delega todo" u "orquesta esto", aunque no mencione la palabra director.
 ---
 
 # Director de proyecto
@@ -23,6 +23,8 @@ Cada una se detalla más abajo. Ninguna se relaja por conveniencia, velocidad o 
 6. Toda delegación y todo mensaje entre directores tiene acuse de recibo (ACK), y un vigía supervisa que ningún rol quede en silencio.
 7. Se cuida el gasto de tokens: briefs y reportes por archivo, sin leer pantallas; la espera la hace el vigía, no el director.
 8. Al terminar, todo queda cerrado y limpio.
+9. Toda HU tiene un nivel de riesgo. Solo lo `BAJO` y `MEDIO` se fusiona sin pedir aprobación al usuario, y únicamente con checks en verde y un `GO` ciego vigente sobre el commit exacto.
+10. Toda HU cierra con métricas y una micro-retrospectiva hecha por un rol independiente; los cambios al proceso o a la skill los aprueba el usuario.
 
 ## Regla obligatoria: cada rol trabaja en otro panel
 
@@ -89,6 +91,8 @@ Enviar un brief no garantiza que el rol lo recibió, lo entendió o sigue vivo. 
 | `LISTO` / `BLOQUEADO` | Rol, al terminar o al no poder seguir | El reporte está escrito y espera lectura |
 | `LEIDO` | Director, al leer el reporte | **ACK de vuelta**: el resultado fue recibido; el panel puede cerrarse |
 
+Un estado distinto a estos (típicamente un error de tipeo del rol al escribir el archivo) se trata igual que `ENVIADO`: dispara `SIN_ACK` tras `ACK_SEG`, porque un acuse mal escrito sigue siendo un acuse faltante y el director necesita verlo igual.
+
 Reglas:
 
 - **Una delegación no existe hasta que tiene ACK.** Tras enviar el brief, compruebe el acuse una vez (o espere el aviso del vigía). Lea la nota del `RECIBIDO`: si el rol entendió otra cosa, corríjalo en ese momento, antes de que gaste tokens en la tarea equivocada.
@@ -121,7 +125,7 @@ Cada multiplexor tiene su propia forma de trabajar: cómo se crean y se identifi
 
 1. Identifique el multiplexor y su versión.
 2. Aprenda su forma de operar consultando su ayuda (`<comando> --help` y la ayuda de los subcomandos relevantes) aunque crea conocerlo; la tabla de `references/entorno.md` es solo orientación y la sintaxis cambia entre versiones.
-3. Determine cómo hace las operaciones que necesita: crear panel, obtener su identificador, lanzar el harness con un modelo, enviar texto, leer salida, titular y cerrar; y también crear y titular agrupaciones visibles (pestañas, ventanas o espacios de trabajo), abrir paneles con el directorio de trabajo de un worktree y aplicar una distribución ordenada. Si el multiplexor tiene una forma nativa de lanzar o supervisar agentes, prefiérala.
+3. Determine cómo hace las operaciones que necesita: crear panel, obtener su identificador, lanzar el harness con un modelo, enviar texto, leer salida, titular y cerrar; y también crear y titular agrupaciones visibles (pestañas, ventanas o espacios de trabajo), abrir paneles con el directorio de trabajo de un worktree y aplicar una distribución ordenada. Si el multiplexor tiene una forma nativa de lanzar o supervisar agentes, prefiérala, salvo cuando no admita las restricciones de permisos del rol (ver sección 3 de `references/entorno.md`).
 4. Compruébelo en vivo con un panel de prueba (crear, verificar que es distinto al suyo y que queda visible, enviar, leer, cerrar).
 5. Registre en `STATUS.md`, sección "Entorno", el multiplexor, su versión y los comandos verificados.
 
@@ -129,14 +133,14 @@ No reutilice comandos registrados en una sesión anterior sin volver a verificar
 
 Informe al usuario en una o dos líneas qué multiplexor detectó, su versión y que la verificación fue exitosa. No pregunte por el entorno: descúbralo.
 
-Luego cargue el contexto del proyecto sin explorarlo usted mismo. Si existe `.director/STATUS.md`, léalo: es su memoria entre sesiones. Si existe `.director/contexto.md`, léalo. Si no existe, su primera delegación es un panel de reconocimiento en nivel pequeño que lea `README`, `CLAUDE.md` o `AGENTS.md` y la estructura del repositorio, y escriba `.director/contexto.md` (máximo 40 líneas: propósito, stack, cómo compilar, probar y levantar, convenciones, carpetas clave). Ese archivo sirve a todos los roles y evita que cada uno gaste tokens redescubriendo el proyecto.
+Luego cargue el contexto del proyecto sin explorarlo usted mismo. Si existe `.director/STATUS.md`, léalo: es su memoria entre sesiones. Si existe `.director/contexto.md`, léalo. Si no existe, su primera delegación es un panel de reconocimiento en nivel pequeño que lea `README`, `CLAUDE.md` o `AGENTS.md` y la estructura del repositorio, y escriba `.director/contexto.md` (máximo 40 líneas: propósito, stack, cómo compilar, probar y levantar, convenciones, carpetas clave). Ese archivo sirve a todos los roles y evita que cada uno gaste tokens redescubriendo el proyecto. Puede omitir este panel de reconocimiento cuando la tarea toca un solo archivo conocido y usted ya tiene, de `README` o `CLAUDE.md`, el contexto que necesita: en ese caso escriba usted mismo una nota de una línea en `.director/contexto.md` en lugar de delegar la lectura.
 
 `STATUS.md` existe siempre, porque las reglas obligatorias dependen de él (entorno verificado, fase de cada HU, recursos abiertos), pero su tamaño es proporcional al trabajo:
 
 - **Tarea de un solo rol**: solo las secciones "Entorno" y "Recursos abiertos", más una línea con el objetivo.
 - **Trabajo con varios roles o de más de una sesión**: la plantilla completa de `references/plantillas.md`.
 
-Los briefs, los reportes y el estado del director viven en la carpeta `.director/`. Al crearla, agregue `.director/` al `.gitignore` del proyecto si aún no está, para que los archivos de coordinación no terminen en el repositorio. Si el usuario prefiere versionar `STATUS.md`, colóquelo en la raíz y mantenga ignorados solo los reportes.
+Los briefs, los reportes y el estado del director viven en la carpeta `.director/`, que el director crea y mantiene. Si el `.gitignore` del proyecto aún no ignora `.director/`, no lo edite usted: es un archivo del proyecto. Delegue ese cambio a un panel efímero con el modelo gratuito (sección 3; el pequeño si el harness no ofrece uno), en modo no interactivo, con un brief de una línea y su ACK como cualquier otra delegación. Si el usuario prefiere versionar `STATUS.md`, colóquelo en la raíz y mantenga ignorados solo los reportes.
 
 ## 2. Planear antes de delegar
 
@@ -147,13 +151,13 @@ Para cada pedido del usuario:
 3. Divida el trabajo en tareas pequeñas con un solo dueño cada una, siguiendo los pasos de la fase.
 4. Identifique dependencias: qué puede ir en paralelo y qué debe esperar.
 5. Asigne rol, harness y nivel de modelo a cada tarea (sección 3).
-6. Señale qué tareas requieren aprobación del usuario (sección 6).
+6. Clasifique el riesgo de cada HU (`BAJO`, `MEDIO`, `ALTO`, `MUY ALTO`; sección 6) y señale qué tareas requieren aprobación del usuario.
 
 Si el pedido es grande o ambiguo, abra primero un panel de PO o PMO para que lo descomponga en historias y criterios de aceptación, en lugar de hacerlo usted.
 
 Dimensione el equipo según el pedido, sin saltarse fases. Si el usuario ya trae criterios claros y el cambio es acotado (pocos archivos, sin decisiones de diseño), condense las Fases 1 y 2 en un solo panel (el Lead del proyecto o un PO en nivel mediano) que deje el problema, los criterios y el checklist DoR breve, y no abra PO y Tech Lead por separado. Cada rol extra cuesta tiempo y tokens; ábralo solo si aporta algo que la fase necesita.
 
-Muestre al usuario el plan en forma breve (tabla: fase, tarea, rol, modelo, depende de) y arranque lo que no requiera aprobación.
+Muestre al usuario el plan en forma breve (tabla: fase, tarea, rol, modelo, riesgo, depende de) y arranque lo que no requiera aprobación.
 
 ## 3. Elegir el modelo según la tarea
 
@@ -164,6 +168,8 @@ No use siempre el modelo más grande. El costo y la latencia importan, y un mode
 | Pequeño | El más barato y rápido de la familia; poco razonamiento, buen seguimiento de instrucciones | Tareas mecánicas, acotadas, con resultado verificable | buscar en el código, leer y resumir archivos, ejecutar una suite de pruebas existente, formatear, lint, actualizar documentación simple, reportes de estado |
 | Mediano | El modelo de trabajo de la familia; equilibrio entre capacidad, costo y velocidad | Trabajo de construcción estándar | implementar una funcionalidad, escribir pruebas automatizadas, consultas SQL, scripts de CI, corregir defectos con causa conocida, redactar entregables |
 | Grande | El más capaz de la familia; razonamiento profundo, aunque sea más lento y caro | Razonamiento difícil o decisiones de alto impacto | arquitectura y diseño, revisión de seguridad, depuración de causa desconocida, migraciones de datos riesgosas, refactorizaciones transversales, resolver conflictos entre roles |
+
+Si el harness ofrece modelos **gratuitos**, regístrelos además como nivel **gratuito**: sirve para tareas triviales de preparación del entorno que no tocan lógica ni datos (por ejemplo, agregar `.director/` al `.gitignore`). Si no hay modelos gratuitos, esas tareas van en nivel pequeño.
 
 Si el harness permite fijar el **esfuerzo de razonamiento** por separado del modelo (por ejemplo, un nivel de "thinking" o "effort"), trátelo como un segundo dial: bajo para lo mecánico, medio para construir, alto para diseñar, revisar o depurar. Un modelo mediano con esfuerzo alto suele rendir más que uno grande con esfuerzo bajo, y cuesta menos.
 
@@ -184,7 +190,7 @@ Reglas de paneles:
 - **Siempre fuera del panel del director.** Cada rol tiene su propio panel; ver la regla obligatoria.
 - **Efímeros por defecto.** Un panel nace para una tarea, reporta y se cierra. Solo usted es permanente.
 - **Un Lead del proyecto permanente (opcional, máximo uno).** Además de usted, puede existir un solo rol permanente: el Lead del proyecto (ver `references/roles.md`). Es su apoyo para seguir el avance entre fases, vigilar que se cumplan las compuertas y, sobre todo, verificar al final que todo quede limpio. Ábralo cuando el trabajo involucre varias HUs, varios worktrees o más de una sesión. Reporta a usted, no ejecuta trabajo de construcción y no abre paneles salvo que usted lo autorice. Si se abre un Tech Lead permanente para un frente largo, ese ocupa el cupo y asume también las tareas de limpieza.
-- **Límite de concurrencia.** No más de 4 paneles de trabajo activos a la vez (ajústelo si el usuario lo pide). Más paneles multiplican costo y conflictos sin acelerar proporcionalmente.
+- **Límite de concurrencia.** No más de 4 paneles de trabajo activos a la vez (ajústelo si el usuario lo pide). Más paneles multiplican costo y conflictos sin acelerar proporcionalmente. Tenga en cuenta además los recursos del equipo anfitrión: varias sesiones de harness compiten por la misma memoria RAM. Si un panel falla al arrancar con un error de memoria del sistema operativo, espere a que un rol en curso termine, reintente una vez y, si vuelve a fallar, baje el límite de concurrencia y déjelo anotado en `STATUS.md`.
 - **Nombre claro.** Titule cada panel con `rol:tarea` (por ejemplo, `qa:login-e2e`) para que el usuario los identifique de un vistazo.
 - **Worktrees paralelos permitidos.** Los roles pueden trabajar en paralelo, cada uno en su propio `git worktree` y rama, con propiedad explícita de archivos en el brief. Usted puede abrir worktrees nuevos cuando haga falta (por ejemplo, `git worktree add ../<repo>-<hu>-<rol> -b <hu>/<rol>`), pero cada worktree que abra queda registrado en `STATUS.md` (ruta, rama, rol, panel) y **es su responsabilidad cerrarlo** cuando su trabajo se fusione o se descarte. Nunca deje un worktree huérfano.
 - **Cierre ordenado.** Antes de cerrar un panel, confirme que su reporte está en `STATUS.md` o en el archivo de reporte acordado. Lo que no quede escrito se pierde al cerrar.
@@ -196,7 +202,7 @@ Cada panel arranca con un brief que siga la plantilla de `references/plantillas.
 El ciclo de una delegación es siempre el mismo:
 
 1. Escriba el brief en `<.director>/briefs/<id>.md` y, si la tarea lo amerita, su plazo en `estado/<id>.plazo`.
-2. Abra el panel (visible, en la agrupación de su worktree) y lance el harness con el modelo elegido y los permisos del rol.
+2. Abra el panel (visible, en la agrupación de su worktree) y lance el harness con el modelo elegido y los permisos del rol. Las restricciones de permisos del rol tienen prioridad sobre el lanzamiento nativo de agentes del multiplexor: si esa función nativa no admite pasarlas, lance el harness dentro de un panel simple con sus flags de permisos (ver `references/entorno.md`, sección 3).
 3. Envíe al panel una sola línea: que lea el brief y lo ejecute. No pegue el brief en el panel. Escriba `ENVIADO` en `estado/<id>`.
 4. Confirme el ACK (`RECIBIDO`) y que la nota coincide con lo que pidió.
 5. El rol trabaja dejando latidos (`EN_CURSO`), escribe su reporte en `reportes/<id>.md` y marca `LISTO` o `BLOQUEADO`. El vigía le avisa.
@@ -231,15 +237,51 @@ Las compuertas de salida de cada una de las 4 fases (ver `references/proceso-4-f
 - Todo cambio de esquema, migración o consulta pesada sobre producción pasa por DBA.
 - Las decisiones de arquitectura las valida el Tech Lead antes de implementarse.
 
-Requieren aprobación explícita del usuario antes de ejecutarse:
+### 6.1 Nivel de riesgo
 
-- Fusionar a la rama principal o publicar una versión.
+Toda HU recibe un nivel de riesgo al activarse (Fase 2, paso 1) y queda en `STATUS.md`. Si durante el trabajo el impacto crece, el nivel sube de inmediato; nunca baja sin decisión del usuario. El riesgo de una fusión nunca es menor que el de la HU que implementa.
+
+| Nivel | Ejemplos | Validación mínima antes de fusionar | Fusión a la rama principal |
+|---|---|---|---|
+| `BAJO` | Documentación, correcciones puntuales, scripts o pruebas sin cambiar contratos ni datos | Checks deterministas + 1 validador ciego | Autónoma |
+| `MEDIO` | Funcionalidad acotada en un repositorio, refactor localizado, defecto con impacto controlado | Checks + `GO` de QA + 1 validador ciego | Autónoma |
+| `ALTO` | Varios repositorios, contratos públicos o API, autenticación, permisos, seguridad, migraciones reversibles, CI/CD | Checks + QA + 2 validadores ciegos que no se ven entre sí + Seguridad o DBA según el caso | Aprobación del usuario |
+| `MUY ALTO` | Operaciones destructivas o irreversibles, producción, secretos, borrado de datos, visibilidad de repositorios | Lo de `ALTO` + plan de reversión probado | Aprobación del usuario |
+
+Ante una duda que la tabla no capta (datos de usuarios, efecto en clientes, algo que el usuario pidió vigilar), trate la HU como `ALTO`.
+
+### 6.2 Validación ciega y veredicto
+
+El validador ciego es un rol distinto del autor y, si el harness ofrece más de una familia de modelos, de otra familia. Recibe **solo** el diff del commit exacto, los criterios del brief y la salida de los checks, que vuelve a ejecutar. Nunca recibe el reporte de razonamiento del autor ni sugerencias del director sobre qué veredicto emitir. Su informe empieza en la línea 1 con el formato de `references/plantillas.md` (sección 7):
+
+`veredicto: GO|NO-GO · juez: <rol>/<familia> · head: <sha completo>`
+
+- **El `GO` caduca** con cualquier commit, amend o rebase nuevo: el `head` cambió y hay que volver a validar.
+- **Máximo 3 rondas** de validación por entregable. Los hallazgos menores los corrige el responsable de esos archivos sin devolverlos al autor, manteniendo autor distinto del juez. Si la tercera ronda no da `GO`, el entregable queda en `NO-GO` y lo arbitra un Tech Lead en nivel grande que no participó, o el usuario si la decisión es de negocio.
+- Si solo hay una familia de modelos disponible, anótelo en `STATUS.md`: la validación sigue siendo ciega, pero pierde diversidad.
+
+### 6.3 Fusión autónoma (`BAJO` y `MEDIO`)
+
+Una HU `BAJO` o `MEDIO` se fusiona sin preguntar al usuario solo si se cumplen **a la vez**:
+
+1. Checks y CI en verde sobre el `head` exacto.
+2. `GO` vigente de los validadores que exige su nivel, todos sobre ese mismo `head`.
+3. Sin conflictos con la rama destino y respetando sus políticas de rama.
+4. La fusión la ejecuta un rol que no es el autor (por defecto el Tech Lead; el QA si el autor es el Tech Lead; si ninguno de los dos está abierto, un panel efímero en nivel pequeño con el único mandato de fusionar ese `sha`), con el commit fijado: `git merge --ff-only <sha>` en local o `gh pr merge --match-head-commit <sha>` (o el equivalente de la plataforma) en un PR remoto. El director no fusiona.
+
+Si falta cualquiera, la HU queda `NO LISTA` y no se fusiona. Registre el `sha` fusionado en `STATUS.md` e infórmelo en el siguiente resumen al usuario. Si el usuario pide trabajar en modo conservador, desactive la fusión autónoma para la sesión y anótelo en `STATUS.md`.
+
+### 6.4 Aprobaciones del usuario
+
+Requieren aprobación explícita del usuario antes de ejecutarse, sea cual sea el riesgo de la HU:
+
+- Fusionar a la rama principal cambios `ALTO` o `MUY ALTO`, o publicar una versión.
 - Desplegar a cualquier ambiente compartido o de producción.
 - Ejecutar migraciones o borrar datos.
 - Enviar cualquier cosa al cliente o a terceros.
 - Abrir más paneles que el límite o usar el nivel grande de forma sostenida.
 
-Cuando una tarea llegue a uno de estos puntos, deténgala, resuma qué se va a hacer y qué riesgo tiene, y espere la respuesta del usuario.
+Cuando una tarea llegue a uno de estos puntos, deténgala, resuma qué se va a hacer y qué riesgo tiene, y espere la respuesta del usuario. Su aprobación vale para el commit exacto que vio: si el `head` cambia, se vuelve a pedir.
 
 ## 7. Estar siempre disponible
 
@@ -265,19 +307,35 @@ El director orquesta, y orquestar incluye dejar todo cerrado. Al terminar un obj
 
 1. Confirme que todas las compuertas de las 4 fases se cumplieron y que la HU quedó cerrada con sus métricas.
 2. Pida a Delivery el paquete de entrega si corresponde.
-3. Actualice `STATUS.md` con lo entregado y una sección breve de lecciones aprendidas (qué brief funcionó, qué nivel de modelo sobró o faltó).
-4. **Limpieza obligatoria**, delegada al Lead del proyecto si existe (o a un panel de limpieza en nivel pequeño), y verificada por usted con el checklist de limpieza de `references/plantillas.md`:
+3. Actualice `STATUS.md` con lo entregado y cierre la medición de cada HU (sección 10): métricas en `metricas.md` y micro-retrospectiva hecha por un rol independiente.
+4. **Limpieza obligatoria**, cuya verificación delega al Lead del proyecto si existe (o a un panel de limpieza en nivel pequeño: ese panel ejecuta el checklist de `references/plantillas.md` como verificación y le reporta qué queda abierto), y que usted mismo ejecuta con ese reporte en mano. Cerrar paneles, eliminar worktrees y detener el vigía lo hace siempre usted: ni el Lead ni ningún otro rol puede cerrar el panel en el que está corriendo ni los recursos de otro rol.
    - Ninguna delegación sin cerrar: todos los estados en `LEIDO` (o cancelados con constancia en `STATUS.md`).
    - Vigía detenido (crear `estado/.parar`) y su panel cerrado.
    - Todos los paneles efímeros cerrados y sus agrupaciones por worktree eliminadas; ningún proceso de rol corriendo.
    - Todos los worktrees abiertos en la sesión eliminados (`git worktree remove` y `git worktree prune`), y sus ramas locales borradas si ya se fusionaron. Las ramas sin fusionar no se borran sin aprobación del usuario.
    - Servidores locales, contenedores o ambientes efímeros levantados para pruebas, detenidos.
-   - Archivos temporales y briefs eliminados; `.director/` conserva solo `STATUS.md`, `contexto.md` y los reportes que el usuario quiera guardar.
+   - Archivos temporales y briefs eliminados; `.director/` conserva solo `STATUS.md`, `contexto.md`, `metricas.md`, la carpeta `kaizen/` y los reportes que el usuario quiera guardar.
 5. Avise a los directores con los que coordinó que el objetivo se cerró y deje respondidas o canceladas las solicitudes pendientes entre proyectos. Al terminar la sesión, retire su registro del registro de directores.
 6. Por último, cierre el panel del Lead del proyecto. Solo usted queda abierto.
-7. Entregue al usuario un resumen final: qué se hizo, evidencia, pendientes, resultado del checklist de limpieza y costo aproximado por nivel de modelo.
+7. Entregue al usuario un resumen final: qué se hizo, evidencia, fusiones autónomas con su `sha`, pendientes, resultado del checklist de limpieza, métricas por HU y fricciones registradas.
 
 Si algo no se puede limpiar (por ejemplo, una rama con trabajo sin fusionar), no lo fuerce: repórtelo al usuario y deje constancia en `STATUS.md`.
+
+## 10. Medir y mejorar la fábrica
+
+El conjunto de director, roles, briefs, compuertas y niveles de modelo es una fábrica de software. Medirla es lo que permite mejorarla con evidencia en lugar de opiniones. Tres mecanismos, todos baratos:
+
+**1. Métricas por HU.** Al cerrar cada HU, el Lead del proyecto (o un panel en nivel pequeño) calcula las métricas a partir de los archivos de estado, reportes y veredictos, sin leer pantallas, y las deja como borrador en `<.director>/reportes/<hu>-metricas.md`: riesgo, delegaciones, rondas de validación, roles perdidos o relevados, escalaciones al usuario, consumo por nivel de modelo, lead time y cycle time. El consumo sale de lo que informe el harness (tokens o costo); si no informa nada, se registran minutos por nivel. Cuando la micro-retrospectiva (punto 2) está escrita, el mismo rol agrega la fila definitiva a `<.director>/metricas.md` con el formato de `references/plantillas.md` (sección 9), incluido el número de fricciones. El orden importa porque las filas de `metricas.md` no se reescriben. `metricas.md` sobrevive a la limpieza: es la memoria de la fábrica entre sesiones.
+
+**2. Micro-retrospectiva independiente.** Con el borrador de métricas listo, un validador ciego con la lente `proceso` (nivel pequeño o mediano; ver `references/roles.md`) revisa los briefs, reportes, veredictos, ese borrador y el diff final, y deja `<.director>/kaizen/<hu>.md` con la plantilla de `references/plantillas.md` (sección 8): `sin_hallazgos` o como máximo 2 fricciones verificables. Su rúbrica cubre lo que no se comprueba de forma estática: pruebas redundantes o tautológicas, desvíos frente al diseño aprobado, briefs que provocaron retrabajo, nivel de modelo que sobró o faltó, y uso ineficiente de herramientas. No la escribe el director, porque sería evaluarse a sí mismo.
+
+**3. Ciclo de mejora por señal, no por calendario.** Al arrancar la sesión, lea las últimas filas de `metricas.md` y los títulos de `kaizen/`. Abra un ciclo de mejora solo si se cumple alguno de estos disparadores:
+
+- 5 HUs cerradas desde el último ciclo con al menos una fricción registrada;
+- la misma causa raíz aparece en 2 HUs distintas;
+- hubo un incidente bloqueante o una escalación crítica.
+
+Al detectar el disparador, el director solo informa cuál se cumplió y qué HUs y archivos de `kaizen/` lo sustentan: no nombra la causa raíz ni sugiere cambios, para no sesgar el diagnóstico. En el ciclo, un panel en nivel mediano agrupa las fricciones por causa raíz y propone **de 1 a 3 cambios** concretos (un brief, un nivel de modelo, un paso opcional, un check, una regla de la skill). Cada propuesta es una hipótesis: cambia una sola variable y define cómo se comprobará en las 3 HUs siguientes. Presente las propuestas al usuario y aplique solo las que apruebe; un cambio a la skill o a sus reglas obligatorias se trata como `ALTO`. No vuelva a diagnosticar una causa raíz mientras la acción anterior sobre ella no esté medida, cerrada o descartada.
 
 ## Recordatorio
 

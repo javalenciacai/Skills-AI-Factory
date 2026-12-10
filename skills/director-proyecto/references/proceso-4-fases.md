@@ -12,7 +12,7 @@ Reglas generales:
 - **Una HU a la vez** por frente de trabajo: se termina una antes de activar la siguiente.
 - **Paralelizar lo que no depende**: los pasos marcados ∥ corren en paneles simultáneos.
 - **Colaboración por archivo**: cuando un paso reúne a varias fuerzas (shaping, tres amigos, story mapping), los roles no conversan entre paneles. Un rol redacta y los demás aportan o revisan por escrito sobre el mismo archivo, en turnos que el director coordina. Así se conserva el aporte de las tres fuerzas sin multiplicar el gasto.
-- Las decisiones que el proceso asigna a dirección, negocio o cliente (la apuesta, aceptar bugs menores, despliegue a producción, aceptación) las toma **el usuario**: el director las presenta y espera.
+- Las decisiones que el proceso asigna a dirección, negocio o cliente (la apuesta, aceptar bugs menores, fusiones `ALTO` y `MUY ALTO`, despliegue a producción, aceptación) las toma **el usuario**: el director las presenta y espera.
 
 Mapeo de fuerzas a roles del director: Producto = PO (funcional); Técnica = Tech Lead y Desarrolladores (con DBA y DevOps según el caso); Calidad = QA Engineer (con Seguridad según el caso). El Lead del proyecto supervisa el avance entre fases.
 
@@ -39,7 +39,7 @@ Las tres fuerzas en equilibrio. Garantiza que la HU esté lista antes de escribi
 
 | Paso | Rol (modelo) | Salida |
 |---|---|---|
-| 1. Activar la HU y registrar la fecha (inicia el **lead time**) | Lead del proyecto o PMO (pequeño) | HU activa con fecha de inicio |
+| 1. Activar la HU, registrar la fecha (inicia el **lead time**) y clasificar su riesgo (`BAJO`, `MEDIO`, `ALTO`, `MUY ALTO`; SKILL.md, sección 6.1); el director confirma el nivel | Lead del proyecto o PMO (pequeño) | HU activa con fecha de inicio y nivel de riesgo |
 | 2. Revisión funcional: entender la HU desde el negocio y listar dudas | Desarrollador asignado (mediano) | Preguntas funcionales; las de negocio van al usuario |
 | 3. Tres amigos + especificación: completar escenarios, notas técnicas y de calidad; crear propuesta, spec y diseño (SDD u otro enfoque) | PO + Tech Lead + QA (grande para diseño) | HU completa; propuesta, spec y diseño versionados |
 | 4. Complementar la HU con la spec (opcional): corregir lo que el agente entendió mal, detectar inconsistencias HU ↔ spec | Tres amigos (mediano) | HU enriquecida y enlazada al diseño |
@@ -60,17 +60,17 @@ Lideran Técnica y Calidad; Producto acompaña. Construir, probar y estabilizar 
 | 4. Verificación contra la spec por un agente independiente | QA o Tech Lead en otro panel (mediano; grande si es crítico) | Informe de cumplimiento de la spec |
 | 5. Levantar localmente y recorrer los casos principales entre QA y desarrollo | QA + Desarrollador (pequeño para ejecutar) | Evidencia de verificación local |
 | 6. ∥ Pruebas de mutación: buscar que muera el 100 % de los mutantes | QA (mediano) | Reporte de mutación y ajustes |
-| 7. ∥ Revisión del diff por un revisor independiente; corregir todo lo reportado | Tech Lead o Seguridad (grande si toca seguridad o datos) | Diff limpio |
+| 7. ∥ Revisión del diff por un revisor independiente y validación ciega sobre el `head` exacto, con la cantidad de validadores que exige el riesgo (máximo 3 rondas); corregir todo lo reportado | Tech Lead o Seguridad (grande si toca seguridad o datos); validador ciego de otra familia | Diff limpio y veredicto `GO` con su línea canónica |
 | 8. Volver a probar si hubo ajustes | QA (pequeño) | Confirmación de que la rama sigue funcionando |
 | 9. Crear el Pull Request vinculado a la HU | Desarrollador (pequeño) | PR abierto |
 | 10. Esperar y corregir los harnesses del PR: análisis estático, secretos, vulnerabilidades, linter, cobertura, mutación | Desarrollador (mediano) | PR con verificaciones en verde |
-| 11. ⛩ Aprobación del líder técnico (espera máxima 4 horas hábiles). **La fusión requiere aprobación del usuario.** | Tech Lead (grande) | PR aprobado; fusión tras visto bueno del usuario |
+| 11. ⛩ Aprobación del líder técnico (espera máxima 4 horas hábiles) y fusión según el riesgo: en `BAJO` y `MEDIO`, autónoma con las condiciones de SKILL.md (sección 6.3); en `ALTO` y `MUY ALTO`, **solo con aprobación del usuario** sobre el `head` exacto | Tech Lead (grande) aprueba; fusiona un rol que no sea el autor | PR aprobado y fusionado con el `sha` registrado |
 | 12. Despliegue a desarrollo y smoke test | DevOps (pequeño/mediano) | Ambiente de desarrollo estable y evidencia |
 | 13. Promover a testing sin hacer fila (ambiente efímero si es posible) | DevOps + QA (pequeño) | Cambios en testing |
 | 14. Pruebas fuertes en testing: todos los casos, bugs con severidad 1–4, retest; parar si hay bloqueantes | QA (mediano); bugs de severidad 3–4 los decide el usuario | Plan ejecutado, bugs cerrados o aceptados |
 | 15. ⛩ Regresión automatizada y selectiva por área de riesgo | QA (pequeño para ejecutar) | Reporte de regresión aprobado |
 
-**Compuerta de salida (DoD):** spec verificada, casos ejecutados en verde, mutación y revisión del diff resueltas, PR aprobado y fusionado con visto bueno del usuario, regresión aprobada.
+**Compuerta de salida (DoD):** spec verificada, casos ejecutados en verde, mutación y revisión del diff resueltas, PR aprobado y fusionado según su nivel de riesgo (autónomo en `BAJO` y `MEDIO`, con visto bueno del usuario en `ALTO` y `MUY ALTO`), regresión aprobada.
 
 ## Fase 4 · Entrega al cliente — presupuesto ≤ 1 día
 
@@ -83,7 +83,9 @@ Lidera Técnica; Producto y Calidad acompañan.
 | 3. ⛩ Aprobación y despliegue a producción. **Requiere aprobación explícita del usuario.** | DevOps ejecuta tras el visto bueno (mediano) | Versión en producción |
 | 4. ⛩ Prueba de aceptación en producción y release notes. La HU se considera **entregada** al pasar esta prueba. | QA + PO (mediano); Delivery prepara notas | Aceptación aprobada; release note listo (su envío al cliente lo aprueba el usuario) |
 | 5. Monitoreo posterior (hypercare) en paralelo con la HU siguiente; no bloquea la entrega | DevOps/SRE + QA (pequeño) | Ventana cerrada sin incidentes severidad 1–2 |
-| 6. Documentación, cierre de la HU y registro de métricas (lead time y cycle time) | Documentador + Lead del proyecto (pequeño) | HU cerrada con fechas y documentación |
+| 6. Documentación, cierre de la HU y borrador de métricas (SKILL.md, sección 10) | Documentador + Lead del proyecto (pequeño) | HU cerrada con fechas y documentación; `reportes/<hu>-metricas.md` |
+| 7. ⛩ Micro-retrospectiva sobre el borrador: `sin_hallazgos` o hasta 2 fricciones verificables | Validador ciego, lente `proceso` (pequeño o mediano) | `kaizen/<hu>.md` |
+| 8. Fila definitiva en `metricas.md`, con las fricciones de la micro-retrospectiva | Lead del proyecto (pequeño) | Fila agregada en `metricas.md` |
 
 ---
 
@@ -99,4 +101,4 @@ Lidera Técnica; Producto y Calidad acompañan.
 
 ## Trabajo pequeño
 
-Las cuatro fases aplican siempre. En un cambio acotado (por ejemplo, actualizar documentación o una corrección puntual) la profundidad se ajusta: la Fase 1 puede ser un párrafo con el problema y el criterio de terminado, la Fase 2 un checklist DoR breve en el brief, la Fase 3 la implementación con su verificación independiente y la Fase 4 la aceptación y el cierre. Lo que no se ajusta: las compuertas, la verificación por un rol distinto al que hizo el trabajo y las aprobaciones del usuario.
+Las cuatro fases aplican siempre. En un cambio acotado (por ejemplo, actualizar documentación o una corrección puntual) la profundidad se ajusta: la Fase 1 puede ser un párrafo con el problema y el criterio de terminado, la Fase 2 un checklist DoR breve en el brief, la Fase 3 la implementación con su verificación independiente y la Fase 4 la aceptación y el cierre. Lo que no se ajusta: las compuertas, la verificación por un rol distinto al que hizo el trabajo, la clasificación de riesgo y las aprobaciones del usuario que ese riesgo exige. Un cambio acotado suele ser `BAJO`: con checks en verde y un `GO` ciego se fusiona sin interrumpir al usuario, y su micro-retrospectiva puede ser una línea `sin_hallazgos`.

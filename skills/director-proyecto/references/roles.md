@@ -8,7 +8,7 @@ Abra solo los roles que la tarea necesita. Un pedido pequeño puede resolverse c
 
 ## Índice
 
-Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Desarrollador, DBA, DevOps · Calidad: QA Engineer, Seguridad · Entrega: Delivery, Documentador · Datos: Analista de datos
+Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Desarrollador, DBA, DevOps · Calidad: QA Engineer, Seguridad, Validador ciego · Entrega: Delivery, Documentador · Datos: Analista de datos
 
 ---
 
@@ -17,7 +17,7 @@ Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Des
 - **Entregables**: actualización de fase y paso por HU en `STATUS.md`, alertas al director cuando una compuerta no se cumple o una espera se excede, inventario vivo de paneles, worktrees, ramas y servicios abiertos, y el checklist de limpieza ejecutado al cierre.
 - **Terminado**: al cierre, no queda ningún panel, worktree, rama fusionada, proceso ni servicio temporal abierto, salvo lo que el usuario decidió conservar.
 - **Modelo**: pequeño para seguimiento y limpieza; mediano cuando condense las Fases 1 y 2 de un pedido acotado.
-- **Permisos**: lectura total; escritura en `STATUS.md` y `.director/`; puede cerrar paneles y eliminar worktrees y ramas ya fusionadas; no implementa, no fusiona, no despliega y no borra ramas sin fusionar sin aprobación del usuario.
+- **Permisos**: lectura total; escritura en `STATUS.md` y `.director/`. Verifica: ejecuta el checklist de limpieza y reporta qué queda abierto, pero no cierra paneles, no elimina worktrees ni ramas y no detiene el vigía — eso lo hace siempre el director. No implementa, no fusiona y no despliega.
 
 ## PO (Product Owner)
 - **Misión**: traducir lo que pide el usuario en historias con valor claro y criterios de aceptación verificables.
@@ -38,7 +38,7 @@ Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Des
 - **Entregables**: decisión de arquitectura breve (contexto, opciones, decisión, consecuencias), desglose técnico de tareas, revisiones de código con hallazgos concretos.
 - **Terminado**: las tareas técnicas tienen dueño, archivos definidos e interfaces acordadas.
 - **Modelo**: grande para diseño y conflictos; mediano para revisiones rutinarias.
-- **Permisos**: lectura total; escritura en documentos de diseño; puede proponer cambios pero no implementa funcionalidades.
+- **Permisos**: lectura total; escritura en documentos de diseño; puede proponer cambios pero no implementa funcionalidades. Ejecuta la fusión de un `sha` concreto cuando el director se la asigna (SKILL.md, sección 6.3) y no es autor del cambio.
 
 ## Desarrollador (backend, frontend, móvil, según el proyecto)
 - **Misión**: implementar una tarea acotada con pruebas unitarias.
@@ -66,7 +66,7 @@ Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Des
 - **Entregables**: plan de pruebas por historia, pruebas automatizadas (unitarias de integración, E2E, API según el caso), resultados de ejecución, reporte de defectos con pasos para reproducir, resultado esperado, resultado obtenido, severidad y evidencia.
 - **Terminado**: todos los criterios de aceptación tienen al menos una prueba, la suite corre en verde o los defectos están reportados, y emite un veredicto explícito: aprobado o rechazado con motivos.
 - **Modelo**: mediano para diseñar y escribir pruebas; pequeño para ejecutar suites existentes y reportar resultados.
-- **Permisos**: escritura en carpetas de pruebas; no corrige código de producción (reporta el defecto).
+- **Permisos**: escritura en carpetas de pruebas; no corrige código de producción (reporta el defecto). Ejecuta la fusión de un `sha` concreto cuando el director se la asigna porque el autor es el Tech Lead.
 
 ## Seguridad (AppSec)
 - **Misión**: revisar cambios sensibles y el proyecto en general contra riesgos comunes (inyección, control de acceso, manejo de secretos, dependencias vulnerables, exposición de datos personales).
@@ -74,6 +74,14 @@ Gestión: Lead del proyecto, PO, PMO · Construcción: Arquitecto/Tech Lead, Des
 - **Terminado**: todo hallazgo alto o crítico está corregido o aceptado explícitamente por el usuario.
 - **Modelo**: grande para revisión; pequeño para ejecutar escáneres de dependencias o secretos y resumir resultados.
 - **Permisos**: solo lectura y ejecución de herramientas de análisis; no modifica código.
+
+## Validador ciego
+- **Misión**: encontrar lo que el autor no vio, sin conocer su razonamiento. Recibe solo el artefacto o el diff del `head` exacto, los criterios y los checks.
+- **Lentes**: `codigo` (antes de fusionar: defectos, seguridad, desvíos de la spec, pruebas que no prueban nada) y `proceso` (al cerrar la HU: la micro-retrospectiva de SKILL.md, sección 10).
+- **Entregables**: con `codigo`, el veredicto de `references/plantillas.md` (sección 7), con la línea canónica en la línea 1; con `proceso`, `kaizen/<hu>.md` (sección 8).
+- **Terminado**: cada criterio tiene estado y evidencia; un hallazgo sin evidencia no cuenta.
+- **Modelo**: de otra familia que el autor cuando el harness lo permita. Mediano para `codigo` (grande en `ALTO` y `MUY ALTO`); pequeño o mediano para `proceso`.
+- **Permisos**: solo lectura y ejecución de checks; no corrige, no fusiona. En `ALTO` y `MUY ALTO` corren dos validadores en paneles separados que no leen el informe del otro.
 
 ## Delivery
 - **Misión**: preparar lo que se entrega al cliente o a otros equipos.
