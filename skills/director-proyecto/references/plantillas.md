@@ -37,7 +37,7 @@ Lee primero `.director/contexto.md`.
 
 ## Restricciones
 <estándares del proyecto, tecnologías obligatorias, límites de tiempo o costo>
-No fusiones a la rama principal, no despliegues, no ejecutes migraciones ni envíes nada a terceros: si la tarea lo requiere, detente y repórtalo.
+No fusiones a la rama principal (salvo que este brief te asigne la fusión de un `sha` concreto), no despliegues, no ejecutes migraciones ni envíes nada a terceros: si la tarea lo requiere, detente y repórtalo.
 No contactes a otros proyectos, sus directores ni sus roles, ni toques sus paneles, worktrees o archivos: si necesitas algo de otro proyecto, pídelo en tu reporte.
 
 ## Reporte
@@ -51,9 +51,11 @@ Cuando termines o te bloquees, escribe tu reporte en `<ruta absoluta de .directo
 **Estado**: terminado | bloqueado | parcial
 **Resultado**: <qué se hizo, en 2-4 líneas>
 **Evidencia**: <pruebas ejecutadas y resultado, archivos cambiados, comandos para verificar>
-**Riesgos**: <lo que podría fallar o quedó frágil>
+**Riesgos**: <lo que podría fallar o quedó frágil; si el impacto supera el nivel de riesgo de la HU, dilo aquí>
+**Head**: <sha completo del último commit, si hubo cambios>
+**Consumo**: <tokens o costo si el harness lo informa; si no, minutos de trabajo>
 **Pendientes / preguntas**: <lo que falta o necesita decisión>
-**Veredicto** (solo QA y Seguridad): aprobado | rechazado — <motivo>
+**Veredicto** (solo QA y Seguridad): GO | NO-GO sobre `<sha>` — <motivo>
 ```
 
 ## 3. STATUS.md
@@ -66,14 +68,16 @@ Existe siempre, en `.director/STATUS.md` (ignorado por git; si el usuario quiere
 ## Entorno
 - Multiplexor: <X> — panel del director: <id>
 - Comandos: crear `<...>`, enviar `<...>`, leer `<...>`, cerrar `<...>`
-- Harness: <...> — niveles: pequeño=<...>, mediano=<...>, grande=<...>
+- Harness: <...> — niveles: gratuito=<... | no hay>, pequeño=<...>, mediano=<...>, grande=<...>
+- Familias de modelo disponibles para validación ciega: <...>
+- Fusión autónoma (`BAJO` y `MEDIO`): activa | desactivada por el usuario
 
 ## Objetivo actual
 <frase> — Terminado cuando: <criterio>
 
 ## HUs en curso
-| HU | Fase | Paso actual | Compuerta pendiente | Lead time desde | Cycle time desde |
-|----|------|-------------|---------------------|-----------------|------------------|
+| HU | Riesgo | Fase | Paso actual | Compuerta pendiente | Lead time desde | Cycle time desde |
+|----|--------|------|-------------|---------------------|-----------------|------------------|
 
 ## Tablero
 | ID | HU | Fase | Tarea | Rol | Modelo | Depende de | Estado | Panel |
@@ -95,8 +99,13 @@ Existe siempre, en `.director/STATUS.md` (ignorado por git; si el usuario quiere
 ## Decisiones
 - <fecha> — <decisión> — <quién la tomó>
 
-## Lecciones aprendidas
-- <qué funcionó o no en briefs, roles o modelos>
+## Fusiones
+| HU | Riesgo | sha fusionado | Validadores (GO) | Quién fusionó | Aprobación del usuario |
+|----|--------|---------------|------------------|---------------|------------------------|
+
+## Mejora
+- Último ciclo de mejora: <fecha o "ninguno"> — acciones abiertas: <lista o "ninguna">
+<!-- las métricas viven en metricas.md y las micro-retrospectivas en kaizen/ -->
 ```
 
 ## 4. Mensaje entre directores
@@ -133,7 +142,8 @@ Lo ejecuta como verificación el panel de limpieza delegado (o el Lead del proye
 - [ ] No quedan worktrees de la sesión (`git worktree list` solo muestra el principal y los que el usuario decidió conservar); `git worktree prune` ya ejecutado
 - [ ] Ramas locales ya fusionadas eliminadas; ramas sin fusionar reportadas al usuario
 - [ ] Servidores locales, contenedores y ambientes efímeros detenidos
-- [ ] Temporales y briefs eliminados; `.director/` solo con STATUS.md, contexto.md y reportes a conservar
+- [ ] Cada HU cerrada tiene su fila en `metricas.md` y su archivo en `kaizen/`
+- [ ] Temporales y briefs eliminados; `.director/` solo con STATUS.md, contexto.md, metricas.md, kaizen/ y reportes a conservar
 - [ ] Tabla "Recursos abiertos" vacía o con justificación por fila
 - [ ] Solicitudes entre proyectos respondidas o canceladas; directores involucrados avisados del cierre
 - [ ] Registro propio retirado de `~/.directores/registro/` (al terminar la sesión)
@@ -156,3 +166,56 @@ Lo ejecuta como verificación el panel de limpieza delegado (o el Lead del proye
 **Necesito su decisión sobre**: <ninguna | lista>
 **Siguiente paso**: <qué viene>
 ```
+
+## 7. Veredicto de validación ciega
+
+Lo escribe el validador ciego en `<.director>/reportes/<id>.md`. Su brief le entrega **solo** el diff del `head` exacto, los criterios de aceptación del brief original y los comandos de los checks; nunca el reporte de razonamiento del autor. La línea 1 es obligatoria y exacta:
+
+```markdown
+veredicto: GO|NO-GO · juez: <rol>/<familia> · head: <sha completo>
+cierra: <reporte del NO-GO anterior>   ← solo si este veredicto levanta un NO-GO; si no, línea en blanco
+**HU**: <id> · **Riesgo**: BAJO | MEDIO | ALTO | MUY ALTO · **Ronda**: <1, 2 o 3>
+
+| # | Criterio | Estado | Evidencia (archivo:línea o comando → resultado) |
+|---|----------|--------|--------------------------------------------------|
+
+**Hallazgos bloqueantes**: <ninguno | cada uno con ubicación, impacto y condición para cerrarlo>
+**Recomendaciones** (máximo 3): <...>
+**Riesgo residual**: <... | sin_hallazgos>
+```
+
+Un hallazgo sin evidencia no cuenta. Este `GO` vale solo para el `head` de la línea 1: cualquier commit nuevo lo invalida.
+
+## 8. Micro-retrospectiva (`kaizen/<hu>.md`)
+
+La escribe un validador ciego con la lente `proceso`, nunca el director ni un autor de la HU.
+
+```markdown
+# Kaizen <hu> — <fecha>
+**Resultado**: sin_hallazgos | con_hallazgos
+**Rúbrica** (cumple / falla, con evidencia si falla): pruebas redundantes o tautológicas · desvío del diseño aprobado · briefs que provocaron retrabajo · nivel de modelo adecuado · uso eficiente de herramientas
+
+## Fricción 1 (máximo 2)
+- **Evidencia**: <veredicto NO-GO, comando fallido, reporte o archivo:línea>
+- **Impacto**: <retrabajo, tiempo, escalación evitable, consumo>
+- **Causa raíz probable**: <brief, check faltante, nivel de modelo, regla ambigua, herramienta>
+- **Ajuste mínimo propuesto**: <un solo cambio>
+- **Cómo medir que no se repita**: <criterio verificable en las 3 HUs siguientes>
+```
+
+Si el flujo cerró limpio, basta con `**Resultado**: sin_hallazgos` y la rúbrica: no se rellena por rellenar.
+
+## 9. Métricas (`metricas.md`)
+
+Una fila por HU cerrada. Se agrega, nunca se reescribe; sobrevive a la limpieza. Por eso se escribe al final, después de la micro-retrospectiva: antes de ella, las mismas columnas (salvo Fricciones) van como borrador en `reportes/<hu>-metricas.md`, que es lo que revisa el validador.
+
+```markdown
+| Fecha cierre | HU | Riesgo | Delegaciones | Rondas de validación | Roles perdidos o relevados | Escalaciones al usuario | Consumo pequeño / mediano / grande | Lead time | Cycle time | Fricciones |
+|--------------|----|--------|--------------|----------------------|----------------------------|-------------------------|------------------------------------|-----------|------------|------------|
+```
+
+- **Delegaciones**: archivos en `estado/` de la HU. **Roles perdidos**: delegaciones sin ACK o cerradas y relanzadas.
+- **Consumo**: suma de la línea `Consumo` de los reportes, por nivel de modelo; indique la unidad (tokens, costo o minutos).
+- **Fricciones**: número de fricciones en `kaizen/<hu>.md` (0 si `sin_hallazgos`).
+
+Con 3 HUs registradas ya hay una línea base; desde ahí, cualquier retroceso se nota en la tabla.
