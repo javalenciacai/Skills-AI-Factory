@@ -83,8 +83,9 @@ Lidera Técnica; Producto y Calidad acompañan.
 | 3. ⛩ Aprobación y despliegue a producción. **Requiere aprobación explícita del usuario.** | DevOps ejecuta tras el visto bueno (mediano) | Versión en producción |
 | 4. ⛩ Prueba de aceptación en producción y release notes. La HU se considera **entregada** al pasar esta prueba. | QA + PO (mediano); Delivery prepara notas | Aceptación aprobada; release note listo (su envío al cliente lo aprueba el usuario) |
 | 5. Monitoreo posterior (hypercare) en paralelo con la HU siguiente; no bloquea la entrega | DevOps/SRE + QA (pequeño) | Ventana cerrada sin incidentes severidad 1–2 |
-| 6. Documentación, cierre de la HU y registro de métricas en `metricas.md` (SKILL.md, sección 10) | Documentador + Lead del proyecto (pequeño) | HU cerrada con fechas, documentación y fila de métricas |
-| 7. ⛩ Micro-retrospectiva: `sin_hallazgos` o hasta 2 fricciones verificables | Validador ciego, lente `proceso` (pequeño o mediano) | `kaizen/<hu>.md` |
+| 6. Documentación, cierre de la HU y borrador de métricas (SKILL.md, sección 10) | Documentador + Lead del proyecto (pequeño) | HU cerrada con fechas y documentación; `reportes/<hu>-metricas.md` |
+| 7. ⛩ Micro-retrospectiva sobre el borrador: `sin_hallazgos` o hasta 2 fricciones verificables | Validador ciego, lente `proceso` (pequeño o mediano) | `kaizen/<hu>.md` |
+| 8. Fila definitiva en `metricas.md`, con las fricciones de la micro-retrospectiva | Lead del proyecto (pequeño) | Fila agregada en `metricas.md` |
 
 ---
 

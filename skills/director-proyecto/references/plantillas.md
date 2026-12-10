@@ -207,7 +207,7 @@ Si el flujo cerró limpio, basta con `**Resultado**: sin_hallazgos` y la rúbric
 
 ## 9. Métricas (`metricas.md`)
 
-Una fila por HU cerrada. Se agrega, nunca se reescribe; sobrevive a la limpieza.
+Una fila por HU cerrada. Se agrega, nunca se reescribe; sobrevive a la limpieza. Por eso se escribe al final, después de la micro-retrospectiva: antes de ella, las mismas columnas (salvo Fricciones) van como borrador en `reportes/<hu>-metricas.md`, que es lo que revisa el validador.
 
 ```markdown
 | Fecha cierre | HU | Riesgo | Delegaciones | Rondas de validación | Roles perdidos o relevados | Escalaciones al usuario | Consumo pequeño / mediano / grande | Lead time | Cycle time | Fricciones |
